@@ -183,6 +183,6 @@ app.use((err, req, res, next) => { console.error(err); bad(res, 'Server error', 
     await User.create({ name: 'Administrator', username: un, uname: un.toLowerCase(), passwordHash: bcrypt.hashSync(pw, 12), role: 'admin' });
     console.log(`Admin created -> username: ${un}  password: ${pw}`);
   }
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => console.log(`Ideal Confectionery running at http://localhost:${PORT}`));
+  const PORT = 3000;
+  app.listen(PORT,  "0.0.0.0",() => console.log(`Ideal Confectionery running at http://localhost:${PORT}`));
 })().catch(e => { console.error('Could not start (is MongoDB running / MONGODB_URI correct?):', e.message); process.exit(1); });
