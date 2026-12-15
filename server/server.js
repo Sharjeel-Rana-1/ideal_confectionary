@@ -1,6 +1,6 @@
 process.env.TZ = process.env.TZ || 'Asia/Karachi';
 const express = require('express'), session = require('express-session'), bcrypt = require('bcryptjs');
-const mongoose = require('mongoose'), MongoStore = require('connect-mongo'), path = require('path'), crypto = require('crypto');
+const mongoose = require('mongoose'),  MongoStore = require('connect-mongo').default, path = require('path'), crypto = require('crypto');
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://Rana:rana1234@cluster0.jn2twcw.mongodb.net/ASIM';
 
@@ -169,9 +169,12 @@ app.delete('/api/records/:id', auth, admin, h(async (req, res) => {
 }));
 
 app.use('/api', (req, res) => bad(res, 'Not found', 404));
-app.get('*', (req, res) => {   // React single-page app fallback
+app.get('/{*splat}', (req, res) => {
   const i = path.join(DIST, 'index.html');
-  require('fs').existsSync(i) ? res.sendFile(i) : res.status(404).send('Frontend not built. Run "npm run build" (or use "npm run dev").');
+
+  require('fs').existsSync(i)
+      ? res.sendFile(i)
+      : res.status(404).send('Frontend not built. Run "npm run build" (or use "npm run dev").');
 });
 app.use((err, req, res, next) => { console.error(err); bad(res, 'Server error', 500); });
 
