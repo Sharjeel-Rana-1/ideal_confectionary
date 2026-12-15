@@ -1,9 +1,9 @@
 process.env.TZ = process.env.TZ || 'Asia/Karachi';
 const express = require('express'), session = require('express-session'), bcrypt = require('bcryptjs');
 const mongoose = require('mongoose'),  MongoStore = require('connect-mongo').default, path = require('path'), crypto = require('crypto');
-
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://Rana:rana1234@cluster0.jn2twcw.mongodb.net/ASIM';
-
+require("dotenv").config();
+const MONGODB_URI = process.env.MONGODB_URI 
+const cors = require("cors");
 // ---- Models ----
 const User = mongoose.model('User', new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -25,12 +25,22 @@ const Record = mongoose.model('Record', recSchema);
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '10kb' }));
+app.use(cors({
+  origin: process.env.CLIENT_URL,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "X-Requested-With"]
+}));
 app.use(session({
   name: 'ic.sid', secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
   resave: false, saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: MONGODB_URI, ttl: 8 * 3600 }),
-  cookie: { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 3600e3 }
-}));
+  cookie: {
+    httpOnly: true,
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 8 * 3600e3
+}}));
 app.use((req, res, next) => {            // security headers + CSRF guard (custom header required for writes)
   res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' });
   if (req.method !== 'GET' && req.get('x-requested-with') !== 'fetch') return res.status(403).json({ error: 'Forbidden' });
@@ -182,10 +192,14 @@ app.use((err, req, res, next) => { console.error(err); bad(res, 'Server error', 
   await mongoose.connect(MONGODB_URI);
   await User.init(); await Record.init();
   if (!await User.exists({ role: 'admin' })) {   // first admin (change password after first login!)
-    const un = process.env.ADMIN_USERNAME || 'admin', pw = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    const un = process.env.ADMIN_USERNAME, pw = process.env.ADMIN_PASSWORD;
+    if (!un || !pw) {
+      throw new Error("Admin credentials are required");
+  }
     await User.create({ name: 'Administrator', username: un, uname: un.toLowerCase(), passwordHash: bcrypt.hashSync(pw, 12), role: 'admin' });
     console.log(`Admin created -> username: ${un}  password: ${pw}`);
   }
-  const PORT = 3000;
-  app.listen(PORT,  "0.0.0.0",() => console.log(`Ideal Confectionery running at http://localhost:${PORT}`));
-})().catch(e => { console.error('Could not start (is MongoDB running / MONGODB_URI correct?):', e.message); process.exit(1); });
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+});})().catch(e => { console.error('Could not start (is MongoDB running / MONGODB_URI correct?):', e.message); process.exit(1); });
