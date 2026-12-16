@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 process.env.TZ = process.env.TZ || 'Asia/Karachi';
@@ -9,13 +8,10 @@ const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const MongoStore = require('connect-mongo').default;
 const cors = require('cors');
-require("dotenv").config()
-// =====================================
-// 1. ENVIRONMENT CONFIGURATION
-// =====================================
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const SESSION_SECRET = process.env.SESSION_SECRET;
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 if (!MONGODB_URI || !SESSION_SECRET) {
     throw new Error('MONGODB_URI and SESSION_SECRET are required');
@@ -23,25 +19,24 @@ if (!MONGODB_URI || !SESSION_SECRET) {
 
 const app = express();
 
+// Trust Render proxy in production
 if (process.env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
 }
 
 app.disable('x-powered-by');
 
-// =====================================
-// 2. MIDDLEWARE
-// =====================================
-
+// CORS Configuration
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: CLIENT_URL,
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-Requested-With']
 }));
 
 app.use(express.json({ limit: '10kb' }));
 
+// Session Configuration
 app.use(session({
     name: 'ic.sid',
     secret: SESSION_SECRET,
@@ -50,33 +45,23 @@ app.use(session({
 
     store: MongoStore.create({
         mongoUrl: MONGODB_URI,
-        ttl: 8 * 3600
+        ttl: 8 * 60 * 60
     }),
 
     cookie: {
         httpOnly: true,
         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         secure: process.env.NODE_ENV === 'production',
-        maxAge: 8 * 3600 * 1000
+        maxAge: 8 * 60 * 60 * 1000
     }
 }));
 
-// Security headers and custom CSRF guard
-app.use((req, res, next) => {
-    res.set({
-        'X-Content-Type-Options': 'nosniff',
-        'X-Frame-Options': 'DENY',
-        'Referrer-Policy': 'same-origin'
+// Health Check
+app.get('/health', (req, res) => {
+    res.json({
+        status: 'OK',
+        message: 'Ideal Confectionery API is running'
     });
-
-    if (
-        req.method !== 'GET' &&
-        req.get('x-requested-with') !== 'fetch'
-    ) {
-        return res.status(403).json({ error: 'Forbidden' });
-    }
-
-    next();
 });
 
 // =====================================
