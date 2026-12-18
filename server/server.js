@@ -28,12 +28,26 @@ app.disable('x-powered-by');
 
 // CORS Configuration
 
+
+const allowedOrigins = [
+    'https://ideal-confectionary.vercel.app',
+    'http://localhost:5173'
+];
+
 app.use(cors({
-    origin: "https://ideal-confectionary.vercel.app",
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            console.log('Blocked CORS origin:', origin);
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "X-Requested-With"]
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-Requested-With']
 }));
+
 
 
 app.use(express.json({ limit: '10kb' }));
