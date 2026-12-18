@@ -27,12 +27,14 @@ if (process.env.NODE_ENV === 'production') {
 app.disable('x-powered-by');
 
 // CORS Configuration
+
 app.use(cors({
-    origin: "https://ideal-confectionary.vercel.app/",
+    origin: "https://ideal-confectionary.vercel.app",
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "X-Requested-With"]
 }));
+
 
 app.use(express.json({ limit: '10kb' }));
 app.set('trust proxy', 1);
