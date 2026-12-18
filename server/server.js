@@ -35,24 +35,19 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: '10kb' }));
+app.set('trust proxy', 1);
 
-// Session Configuration
 app.use(session({
-    name: 'ic.sid',
-    secret: SESSION_SECRET,
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-
     store: MongoStore.create({
-        mongoUrl: MONGODB_URI,
-        ttl: 8 * 60 * 60
+        mongoUrl: process.env.MONGODB_URI
     }),
-
     cookie: {
+        secure: true,
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        maxAge: 8 * 60 * 60 * 1000
+        sameSite: 'none'
     }
 }));
 
