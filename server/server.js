@@ -28,10 +28,10 @@ app.disable('x-powered-by');
 
 // CORS Configuration
 app.use(cors({
-    origin: CLIENT_URL,
+    origin: "https://ideal-confectionary.vercel.app/",
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-Requested-With']
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "X-Requested-With"]
 }));
 
 app.use(express.json({ limit: '10kb' }));
