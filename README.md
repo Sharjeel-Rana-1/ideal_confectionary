@@ -1,4 +1,21 @@
-# Ideal Confectionery (React + Node + MongoDB)
+# Ideal Confectionery - Daily Sales Tracker
+
+A web app I built for my own shop to record daily sales and profit for each worker, so monthly totals can be calculated easily.
+
+**Live Demo:** https://ideal-confectionary.vercel.app
+
+## Features
+- Add workers by name
+- Record daily sale and profit for each worker
+- Monthly calculation of total sale and profit
+
+## Tech Stack
+- **Frontend:** React (Vite)
+- **Backend:** Node.js, Express
+- **Database:** MongoDB
+
+## Developer
+Developed by **Sharjeel Rana**             # Ideal Confectionery (React + Node + MongoDB)
 
     ideal-confectionery/
       server/   Node + Express API, MongoDB (Mongoose), sessions, bcrypt
